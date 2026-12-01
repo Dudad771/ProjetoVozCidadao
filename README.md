@@ -136,30 +136,28 @@ Desenvolver uma aplicação web que facilite o acesso dos cidadãos a informaç�
 
 ## 5. Funcionalidades
 
-A coluna **Situação** separa o que já existe no back-end do que ainda depende do front-end ou de decisão da equipe. Os testes do back-end foram feitos em ambiente de teste com MariaDB e ainda precisam ser repetidos em MySQL 8 (ver [seção 16](#16-testes-e-qualidade)).
+O protótipo tem uma interface de 11 telas, servida pelo próprio Flask. A coluna **Situação** indica o que está presente no código. O grupo ainda precisa testar a interface em Chrome e Edge (roteiro em [`docs/roteiro_de_testes.md`](docs/roteiro_de_testes.md)), e por isso nenhum item está marcado como aprovado.
 
 | Funcionalidade | Descrição | Situação |
 |---|---|---|
-| Busca de unidades de saúde próximas | Lista unidades públicas filtradas por tipo e serviço, ordenadas pela distância a partir da localização informada. | Back-end implementado; front-end pendente |
-| Detalhes da unidade | Endereço, telefone, serviços oferecidos, horários por dia da semana e se está aberta agora. | Back-end implementado; front-end pendente |
-| Catálogo de serviços | Lista de serviços de saúde (ex.: vacinação, pediatria) para sugestões clicáveis. | Back-end implementado; front-end pendente |
-| Identificação da necessidade | Interpreta a frase (voz ou texto), como "UPA mais próxima" ou "preciso de um pediatra". | Back-end implementado |
-| Entrada textual alternativa | O back-end aceita a frase em texto. O campo de digitação na interface ainda precisa ser feito. | Back-end implementado; front-end pendente |
-| Aviso de emergência | Em buscas por UPA, hospital ou urgência, a resposta traz a orientação de ligar para o SAMU (192). | Back-end implementado |
-| Interação por voz | O back-end capta a voz pelo microfone da máquina onde o servidor roda (uso de demonstração local). A captura pelo microfone do cidadão, no navegador, ainda não existe. | Parcial |
-| Confirmação das solicitações | Mostrar o que o sistema entendeu e pedir confirmação antes dos resultados. | Planejada |
-| "Como chegar?" | Último passo da jornada da AV1: orientar o trajeto até a unidade escolhida. | Planejada (não implementada) |
-| Guias passo a passo (gov.br, INSS etc.) | Presentes no código do back-end, mas fora do escopo de saúde da AV1 e sem tabela no banco. **A equipe precisa decidir se mantém e justifica, ou remove.** | Decisão pendente |
+| Interação por voz | O cidadão toca no microfone e fala. A captura é feita no navegador, pela Web Speech API (Chrome ou Edge). | Implementada no código |
+| Entrada textual alternativa | Campo de texto com botão **Buscar**, para quando a voz não está disponível ou falha. | Implementada no código |
+| Confirmação da solicitação | Tela "Confirmar busca": o sistema mostra o que entendeu antes de listar resultados. | Implementada no código |
+| Localização com alternativa | Pede permissão de localização. Se for negada ou indisponível, mostra unidades de Recife sem travar. | Implementada no código |
+| Busca de unidades próximas | Lista unidades públicas por tipo e serviço, ordenadas pela distância. | Implementada no código |
+| Detalhes da unidade | Endereço, telefone, serviços, horários por dia da semana e se está aberta agora. | Implementada no código |
+| "Como chegar?" | Abre o Google Maps com a rota a pé até a unidade escolhida. | Implementada no código |
+| Aviso de emergência | Em buscas por UPA, hospital ou urgência, orienta ligar para o SAMU (192). | Implementada no código |
+| Alto contraste e tamanho da fonte | Botões para alternar o alto contraste e aumentar ou diminuir a fonte. | Implementada no código |
+| Orientação e passo a passo (gov.br, INSS etc.) | Guias que ficam no código e não no banco. Estão fora do escopo de saúde da AV1. **A equipe precisa decidir se mantém e justifica, ou remove.** | Decisão pendente |
 
 **Resumo por situação**
 
-- **Implementadas no back-end:** busca de unidades, detalhes, catálogo de serviços, interpretação de frases, entrada por texto e aviso de emergência.
-- **Parcial:** interação por voz (somente pelo microfone do servidor).
-- **Planejadas:** interface (front-end), confirmação das solicitações e "Como chegar?".
+- **Implementadas no código:** todo o fluxo principal da AV1, da voz até o "Como chegar?".
+- **Pendente de teste:** a interface em Chrome e Edge, o microfone, a localização e o uso em celular.
 - **Decisão pendente:** guias fora do escopo de saúde.
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 6. Fluxo de Funcionamento
@@ -185,7 +183,7 @@ flowchart TD
     N --> O[Como chegar?]
 ```
 
-Caminhos alternativos previstos: permissão do microfone negada, falha no reconhecimento de fala, solicitação não compreendida e uso de entrada textual. O passo "Confirma o entendimento" e o passo "Como chegar?" ainda não estão implementados.
+Caminhos alternativos previstos: permissão do microfone negada, falha no reconhecimento de fala, solicitação não compreendida e uso de entrada textual. Cada etapa do fluxo corresponde a uma das 11 telas da interface.
 
 [↑ Voltar ao início](#portugues)
 
@@ -197,88 +195,83 @@ Caminhos alternativos previstos: permissão do microfone negada, falha no reconh
 
 | Camada | Tecnologia | Responsabilidade | Situação |
 |---|---|---|---|
-| Front-end | HTML5 | Estruturação da interface. | Definido |
-| Estilização | CSS3 | Apresentação visual, responsividade e estilos acessíveis. | Definido |
-| Interatividade | JavaScript puro | Interatividade, validações e integração com os recursos de voz. | Definido |
-| Back-end | Python 3.9+ e **Flask** | Regras de negócio e API REST em JSON. | Implementado |
-| Back-end (bibliotecas) | `flask-cors`, `mysql-connector-python`, `SpeechRecognition` (opcional, para voz) | CORS, conexão com o MySQL (pool de conexões) e reconhecimento de fala. | Implementado |
-| Banco de dados | MySQL 8.0+ | Persistência e gerenciamento dos dados. | Scripts DDL e DML prontos |
+| Front-end | HTML5, CSS3 e JavaScript puro | Interface, estilos acessíveis, voz no navegador e chamadas à API. Fica embutido no arquivo `backend/voz_cidadao.py`. | Implementado |
+| Voz | Web Speech API do navegador | Converte a fala em texto no navegador do cidadão (Chrome ou Edge). | Implementado |
+| Back-end | Python 3.9+ e **Flask** | Regras de negócio, API REST em JSON e entrega da página. | Implementado |
+| Banco de dados (oficial) | MySQL 8.0+ | Persistência dos dados, com os scripts `ddl.sql` e `dml.sql`. | Scripts prontos |
+| Banco de dados (modo rápido) | SQLite | Demonstração local sem instalar nada. Cria o arquivo `voz_cidadao_app.db`. | Implementado |
+| Bibliotecas | `Flask`, `mysql-connector-python` (modo MySQL), `SpeechRecognition` e `pyaudio` (opcionais, só para `/api/voz`) | Servidor, conexão com o MySQL e voz pelo microfone do servidor. | Implementado |
 | Versionamento | Git e GitHub | Controle de versão e colaboração. | Em uso |
 
-O front-end não utiliza frameworks: a interface é construída com HTML5, CSS3 e JavaScript puro.
+O front-end não utiliza frameworks. Como a página é servida pelo próprio Flask (mesma origem), o projeto não precisa de CORS.
 
-### 7.2 Tecnologias em avaliação
-
-| Item | Observação |
-|---|---|
-| Web Speech API | Possibilidade para captar a voz no navegador do cidadão e enviar só o texto ao back-end. Ainda não confirmada nem implementada. |
-
-### 7.3 Decisões técnicas pendentes
+### 7.2 Decisões técnicas pendentes
 
 | Decisão | Situação |
 |---|---|
-| Como a voz será captada no site (navegador x microfone do servidor) | Pendente |
-| Escopo dos guias passo a passo (gov.br, INSS etc.) | Pendente |
-| Comando e porta para executar o front-end | Pendente |
+| Manter ou remover os guias fora do escopo de saúde (gov.br, INSS etc.) | Pendente |
+| Separar o front-end em arquivos próprios dentro de `frontend/` | Opcional, melhoria futura |
+| Substituir os dados de exemplo por dados oficiais da Prefeitura | Pendente |
 
-> **Mudança em relação à AV1.** A documentação da AV1 previa React ou React Native, Node.js e PostgreSQL. Para o projeto da AV2 a equipe adotou HTML5, CSS3 e JavaScript puro, Python (Flask) e MySQL. O edital não fixa tecnologias, e a escolha foi feita pela equipe. [CONFIRMAR o motivo com o grupo e registrar aqui em uma frase]
+> **Mudança em relação à AV1.** A documentação da AV1 previa React ou React Native, Node.js e PostgreSQL. Para a AV2 a equipe adotou HTML5, CSS3 e JavaScript puro, Python (Flask) e MySQL. O edital não fixa tecnologias, e a escolha foi feita pela equipe. [CONFIRMAR o motivo com o grupo e registrar aqui em uma frase]
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 8. Arquitetura do Sistema
 
-O VozCidadão é organizado em três camadas: front-end, back-end e banco de dados.
+O VozCidadão é organizado em três camadas: front-end, back-end e banco de dados. O Flask serve a página e a API no mesmo endereço.
 
 ```mermaid
 flowchart LR
-    U([Cidadão]) --> F[Front-end<br/>HTML5, CSS3 e JavaScript]
-    F -- "HTTP / JSON" --> B[Back-end<br/>Python e Flask]
+    U([Cidadão]) --> N[Navegador<br/>Chrome ou Edge]
+    N -. "Web Speech API<br/>(voz)" .-> V[Serviço de voz<br/>do navegador]
+    N -- "HTTP / JSON" --> B[Back-end<br/>Python e Flask]
     B -- "SQL parametrizado" --> D[(MySQL<br/>vozcidadao)]
-    B -. "áudio, só em /api/voz" .-> G[Serviço de reconhecimento<br/>de fala do Google]
+    B -. "modo rápido" .-> S[(SQLite<br/>voz_cidadao_app.db)]
 ```
 
 ### 8.1 Front-end
-- Interface do usuário.
-- Captura das interações do cidadão.
-- Comunicação com o back-end pela API.
+- Telas, voz no navegador e campo de texto alternativo.
+- Pedido de localização e chamada da API.
+- Alto contraste e ajuste de fonte.
 
 ### 8.2 Back-end
 - API REST em Flask, com respostas em JSON (ver [seção 13](#13-api-e-integração)).
 - Interpretação das frases e regras de negócio (distância, aberto agora, aviso de emergência).
 - Validação das entradas e consultas parametrizadas ao banco.
-- Pool de conexões com o MySQL.
+- Escolha do banco: MySQL quando `DB_HOST` está definido, SQLite caso contrário.
 
 ### 8.3 Banco de Dados
-- Armazenamento dos dados de unidades, serviços e horários.
-- Consulta e gerenciamento das informações (ver [seção 11](#11-banco-de-dados)).
+- Armazenamento dos dados de unidades, serviços e horários (ver [seção 11](#11-banco-de-dados)).
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 9. Reconhecimento Automático de Fala
 
 O reconhecimento automático de fala (ASR, do inglês *Automatic Speech Recognition*) é um dos principais diferenciais do VozCidadão.
 
-**Como está hoje no código:**
+**Como funciona hoje**
 
-- O endpoint `POST /api/voz` usa a biblioteca `SpeechRecognition`, com `recognize_google` e idioma `pt-BR`.
-- A captura usa `sr.Microphone()`, ou seja, o **microfone da máquina onde o Python executa**, e não o do cidadão que acessa o site. Isso serve para demonstração local. Em um site, a voz precisa ser captada no navegador (JavaScript) e só o texto deve ir para `POST /api/comando`.
-- O código não salva o áudio em arquivo, mas o áudio é enviado ao serviço de reconhecimento do Google. O que esse serviço faz com ele não foi verificado pela equipe.
-- A biblioteca é opcional. Se não estiver instalada, a API devolve uma mensagem de erro clara.
+- **No navegador (fluxo principal):** a página usa a Web Speech API (`SpeechRecognition` ou `webkitSpeechRecognition`). Ela funciona em Chrome e Edge. O texto reconhecido é enviado ao back-end em `POST /api/comando`.
+- **No servidor (extra opcional):** `POST /api/voz` usa a biblioteca `SpeechRecognition` com o microfone da máquina onde o Python roda. Serve só para demonstração local e exige `pip install SpeechRecognition pyaudio`.
 
-**Requisitos de projeto:**
+**Privacidade da voz**
 
-- **Permissão do microfone:** depende de autorização explícita do usuário. O sistema deve explicar por que o acesso é necessário e tratar a recusa oferecendo outro caminho.
-- **Tratamento de falhas:** o back-end já devolve mensagens para "não ouvi", "não entendi", "sem conexão" e "microfone indisponível". O front-end deve mostrá-las e oferecer nova tentativa ou entrada textual.
-- **Confirmação:** o entendimento do sistema deve ser apresentado ao cidadão e confirmado antes dos resultados, pois o reconhecimento pode errar.
-- **Alternativa textual:** toda tarefa possível por voz deve poder ser feita por texto.
-- **Compatibilidade entre navegadores:** precisa ser testada nos navegadores-alvo se a voz passar a ser captada no navegador. [PREENCHER: navegadores suportados]
+- O código do projeto não grava áudio nem a frase reconhecida.
+- Em geral, o reconhecimento de voz do Chrome e do Edge envia o áudio a um serviço do fabricante do navegador. Esse comportamento não é controlado pelo projeto e deve ser informado ao usuário. [CONFIRMAR com a equipe antes da apresentação]
+- No extra `/api/voz`, o áudio é enviado ao serviço de reconhecimento do Google (`recognize_google`).
+
+**Requisitos de projeto**
+
+- **Permissão do microfone:** depende de autorização explícita do usuário. Se for negada, o sistema deve mostrar uma mensagem clara e oferecer o campo de texto.
+- **Tratamento de falhas:** informar quando a fala não for reconhecida e oferecer nova tentativa ou entrada textual.
+- **Confirmação:** o entendimento do sistema é apresentado ao cidadão antes dos resultados, pois o reconhecimento pode errar.
+- **Alternativa textual:** toda tarefa possível por voz pode ser feita por texto.
+- **Compatibilidade:** a voz exige Chrome ou Edge. Outros navegadores podem não oferecer o recurso, e o campo de texto continua disponível.
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 10. Estrutura do Repositório
@@ -286,31 +279,33 @@ O reconhecimento automático de fala (ASR, do inglês *Automatic Speech Recognit
 ```text
 ProjetoVozCidadao/
 ├── backend/
-│   ├── comandos.py            # API Flask e regras de negócio
+│   ├── voz_cidadao.py         # API Flask, regras de negócio e front-end embutido
 │   └── requirements.txt       # dependências Python
-├── frontend/                  # HTML5, CSS3 e JavaScript
+├── frontend/
+│   └── LEIA-ME.md             # explica onde está o front-end
 ├── banco_de_dados/
 │   ├── modelagem/             # arquivos-fonte da modelagem, se houver (ex.: .mwb)
 │   ├── ddl.sql                # criação do banco, tabelas e view
 │   └── dml.sql                # dados de demonstração
 ├── docs/
-│   └── images/
-│       └── der.png            # diagrama entidade-relacionamento
+│   ├── images/
+│   │   └── der.png            # diagrama entidade-relacionamento
+│   └── roteiro_de_testes.md   # roteiro de testes manuais
+├── .gitignore
 └── README.md
 ```
 
 | Caminho | Finalidade |
 |---|---|
-| `backend/comandos.py` | Código do back-end em Python (Flask). |
+| `backend/voz_cidadao.py` | Aplicação completa: back-end Flask e front-end (HTML5, CSS3 e JavaScript) no mesmo arquivo. |
 | `backend/requirements.txt` | Lista de dependências para `pip install -r`. |
-| `frontend/` | Código do front-end HTML5, CSS3 e JavaScript. |
+| `frontend/LEIA-ME.md` | Aviso de que o front-end está embutido em `backend/voz_cidadao.py`. |
 | `banco_de_dados/ddl.sql` | Script de criação do banco `vozcidadao`, das tabelas e da view. |
 | `banco_de_dados/dml.sql` | Script de inserção de dados de demonstração. |
-| `banco_de_dados/modelagem/` | Arquivos-fonte da modelagem do banco. |
 | `docs/images/` | Imagens da documentação, como o DER. |
+| `docs/roteiro_de_testes.md` | Roteiro de testes manuais da interface. |
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 11. Banco de Dados
@@ -358,7 +353,7 @@ O modelo tem quatro tabelas e uma view, com foco na rede pública de saúde. Uma
 | `banco_de_dados/ddl.sql` | Cria o banco, as tabelas e a view. Começa com `DROP ... IF EXISTS`, então pode ser executado de novo. **Apaga as tabelas do projeto antes de recriá-las.** | Disponível |
 | `banco_de_dados/dml.sql` | Insere 3 unidades, 4 serviços, 7 ligações e 21 horários. Usa `ON DUPLICATE KEY UPDATE`, então não duplica ao repetir. | Disponível |
 
-> **Atenção:** os dados do `dml.sql` são **fictícios**, só para demonstração (ex.: "UPA Exemplo Norte", endereços e coordenadas inventados). Antes da apresentação, substitua por dados de fonte oficial da Prefeitura do Recife ou da Secretaria Municipal de Saúde.
+> **Atenção:** o modo rápido (SQLite) tem dados de exemplo próprios, diferentes dos de `dml.sql`. Os dados do `dml.sql` são **fictícios**, só para demonstração (ex.: "UPA Exemplo Norte", endereços e coordenadas inventados). Antes da apresentação, substitua por dados de fonte oficial da Prefeitura do Recife ou da Secretaria Municipal de Saúde.
 
 [↑ Voltar ao início](#portugues)
 
@@ -366,72 +361,32 @@ O modelo tem quatro tabelas e uma view, com foco na rede pública de saúde. Uma
 
 ## 12. Instalação e Execução (passo a passo)
 
-Os comandos abaixo valem para Windows (Git Bash ou PowerShell), Linux e macOS. Onde há diferença, ela está indicada.
+Os comandos valem para Windows (Git Bash ou PowerShell), Linux e macOS. Onde há diferença, ela está indicada. O projeto tem dois modos de banco:
+
+| Modo | Quando usar | O que precisa |
+|---|---|---|
+| **Rápido (SQLite)** | Ver a aplicação funcionando em poucos minutos. Cria o arquivo `voz_cidadao_app.db` com 6 unidades de exemplo. | Só Python e Flask |
+| **MySQL (banco oficial do projeto)** | Demonstração oficial e critério de persistência. Usa os scripts `ddl.sql` e `dml.sql`. | MySQL 8.0+ |
+
+> O modo rápido **não usa** os scripts do banco. Ele cria tabelas próprias, com dados diferentes dos de `dml.sql`. Na apresentação, use o modo MySQL.
 
 ### Passo 1. Pré-requisitos
 
 - Git
-- Python 3.9 ou superior (o código usa `zoneinfo`)
-- MySQL Server 8.0 ou superior (e, se quiser, MySQL Workbench ou DBeaver)
-- Navegador atualizado
+- Python 3.9 ou superior
+- Chrome ou Edge (a voz depende deles)
+- MySQL Server 8.0 ou superior, para o modo MySQL (e, se quiser, MySQL Workbench ou DBeaver)
 
 ### Passo 2. Clonar o repositório
 
 ```bash
 git clone https://github.com/Dudad771/ProjetoVozCidadao.git
-cd ProjetoVozCidadao
+cd ProjetoVozCidadao/backend
 ```
 
-### Passo 3. Criar o banco e carregar os dados
-
-Verifique se o servidor MySQL está em execução. Depois, na raiz do projeto, rode os dois scripts **nesta ordem**. O `ddl.sql` já cria o banco `vozcidadao`.
-
-**Opção A: terminal** (Git Bash, CMD, Linux ou macOS)
+### Passo 3. Ambiente virtual e dependências
 
 ```bash
-mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/ddl.sql
-mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/dml.sql
-```
-
-**Opção B: dentro do cliente `mysql`** (funciona também no PowerShell, onde o símbolo `<` não é aceito)
-
-```bash
-mysql -u root -p --default-character-set=utf8mb4
-```
-
-```sql
-SOURCE banco_de_dados/ddl.sql;
-SOURCE banco_de_dados/dml.sql;
-```
-
-**Opção C: MySQL Workbench ou DBeaver.** Abra `ddl.sql`, execute o script inteiro, depois abra `dml.sql` e execute também.
-
-> Use `--default-character-set=utf8mb4` ao carregar pelo terminal. Sem isso, os acentos podem ser gravados quebrados e o back-end deixa de reconhecer palavras como "vacina".
-
-### Passo 4. Verificar o banco
-
-```sql
-USE vozcidadao;
-SELECT COUNT(*) FROM unidades_saude;         -- esperado: 3
-SELECT COUNT(*) FROM servicos;               -- esperado: 4
-SELECT COUNT(*) FROM unidade_servico;        -- esperado: 7
-SELECT COUNT(*) FROM horarios_atendimento;   -- esperado: 21
-```
-
-### Passo 5. Criar um usuário próprio para a aplicação (recomendado)
-
-Sem variáveis de ambiente, o back-end conecta como `root` sem senha. Crie um usuário só com permissão de leitura, que é o que a API usa. Troque `SUA_SENHA` por uma senha de sua escolha e **não a registre no repositório**.
-
-```sql
-CREATE USER 'vozcidadao_app'@'localhost' IDENTIFIED BY 'SUA_SENHA';
-GRANT SELECT ON vozcidadao.* TO 'vozcidadao_app'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-### Passo 6. Ambiente virtual e dependências do back-end
-
-```bash
-cd backend
 python -m venv .venv
 ```
 
@@ -454,110 +409,144 @@ Instale as dependências:
 pip install -r requirements.txt
 ```
 
-> **Voz (opcional):** o endpoint `/api/voz` também precisa do PyAudio (`pip install pyaudio`). Sem ele, o restante da API funciona normalmente.
+### Passo 4. Modo rápido (SQLite)
 
-### Passo 7. Configurar as variáveis de ambiente
+```bash
+python voz_cidadao.py
+```
 
-O back-end lê estas variáveis. Se nenhuma for definida, usa os valores padrão da tabela.
+O navegador abre sozinho em **http://127.0.0.1:5000**. Na primeira execução, o projeto cria o arquivo `voz_cidadao_app.db`. Para parar, use `Ctrl+C` no terminal.
 
-| Variável | Padrão | Descrição |
-|---|---|---|
-| `DB_HOST` | `localhost` | Servidor do MySQL |
-| `DB_PORT` | `3306` | Porta do MySQL |
-| `DB_USER` | `root` | Usuário do banco |
-| `DB_PASSWORD` | (vazio) | Senha do usuário |
-| `DB_NAME` | `vozcidadao` | Nome do banco |
+### Passo 5. Modo MySQL (banco oficial)
 
-O código não carrega arquivos `.env` sozinho, então defina as variáveis no terminal antes de iniciar:
+**5.1. Carregar o banco.** Na raiz do projeto (`ProjetoVozCidadao`), rode os scripts **nesta ordem**. O `ddl.sql` já cria o banco `vozcidadao`.
+
+```bash
+# Git Bash, CMD, Linux ou macOS
+mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/ddl.sql
+mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/dml.sql
+```
+
+No PowerShell o símbolo `<` não funciona. Entre no cliente e use `SOURCE`:
+
+```bash
+mysql -u root -p --default-character-set=utf8mb4
+```
+
+```sql
+SOURCE banco_de_dados/ddl.sql;
+SOURCE banco_de_dados/dml.sql;
+```
+
+No MySQL Workbench ou DBeaver, abra `ddl.sql`, execute, depois abra `dml.sql` e execute também.
+
+> Use `--default-character-set=utf8mb4` ao carregar pelo terminal. Sem isso, os acentos podem ser gravados quebrados e a busca deixa de reconhecer palavras como "vacina".
+
+**5.2. Conferir.**
+
+```sql
+USE vozcidadao;
+SELECT COUNT(*) FROM unidades_saude;         -- esperado: 3
+SELECT COUNT(*) FROM servicos;               -- esperado: 4
+SELECT COUNT(*) FROM unidade_servico;        -- esperado: 7
+SELECT COUNT(*) FROM horarios_atendimento;   -- esperado: 21
+```
+
+**5.3. Criar um usuário só de leitura para a aplicação (recomendado).** Troque `SUA_SENHA` por uma senha sua e **não a registre no repositório**.
+
+```sql
+CREATE USER 'vozcidadao_app'@'localhost' IDENTIFIED BY 'SUA_SENHA';
+GRANT SELECT ON vozcidadao.* TO 'vozcidadao_app'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+**5.4. Definir as variáveis e iniciar.** Quando `DB_HOST` existe, o projeto usa o MySQL no lugar do SQLite. Não há usuário padrão: `DB_USER` é obrigatório.
 
 ```bash
 # Git Bash, Linux ou macOS
+export DB_HOST=localhost
 export DB_USER=vozcidadao_app
 export DB_PASSWORD='SUA_SENHA'
+python voz_cidadao.py
 ```
 
 ```powershell
 # PowerShell
+$env:DB_HOST = "localhost"
 $env:DB_USER = "vozcidadao_app"
 $env:DB_PASSWORD = "SUA_SENHA"
+python voz_cidadao.py
 ```
 
-Nunca registre senhas ou credenciais neste README ou no repositório.
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `DB_HOST` | (vazio) | Se definida, ativa o modo MySQL. Ex.: `localhost` |
+| `DB_USER` | (nenhum) | Usuário do MySQL. Obrigatório no modo MySQL |
+| `DB_PASSWORD` | (vazio) | Senha do usuário |
+| `DB_PORT` | `3306` | Porta do MySQL |
+| `DB_NAME` | `vozcidadao` | Nome do banco |
+| `PORT` | `5000` | Porta da aplicação |
+| `FLASK_DEBUG` | (desligado) | `1` liga o modo de desenvolvimento. Não use na apresentação |
 
-### Passo 8. Iniciar o back-end
+O código não lê arquivos `.env`, então defina as variáveis no terminal. Nunca registre senhas ou credenciais neste README ou no repositório.
 
-Na pasta `backend/`, com o ambiente virtual ativo:
+### Passo 6. Testar a API (opcional)
+
+Com a aplicação rodando, em outro terminal (Git Bash, Linux ou macOS):
 
 ```bash
-python comandos.py
-```
-
-A API sobe em **http://127.0.0.1:5000**. O arquivo roda com `debug=True`, que serve só para desenvolvimento.
-
-### Passo 9. Testar a API
-
-Com o back-end rodando, em outro terminal (Git Bash, Linux ou macOS):
-
-```bash
-# Lista os serviços cadastrados
 curl http://127.0.0.1:5000/api/servicos
 
-# Interpreta uma frase e busca unidades, com a localização do usuário
 curl -X POST http://127.0.0.1:5000/api/comando \
   -H "Content-Type: application/json" \
   -d '{"texto": "UPA mais próxima", "lat": -8.05, "lon": -34.88}'
 
-# Busca direta por tipo de unidade
-curl -X POST http://127.0.0.1:5000/api/unidades/buscar \
-  -H "Content-Type: application/json" \
-  -d '{"tipo": "UBS", "lat": -8.05, "lon": -34.88, "limite": 3}'
-
-# Detalhes de uma unidade
 curl http://127.0.0.1:5000/api/unidades/1
 ```
 
 No PowerShell, use o Git Bash para estes comandos, porque `curl` ali é um apelido para outro comando.
 
-### Passo 10. Iniciar o front-end
+### Passo 7. Voz pelo microfone do servidor (opcional)
 
-[PREENCHER: comando ou procedimento para executar o front-end, e o endereço e a porta de acesso. Responsável: Ludmila]
+Só para o endpoint `/api/voz`. A voz da página não precisa disto.
 
-O back-end já libera chamadas de outras origens (CORS), então o front-end pode ser aberto separadamente e chamar `http://127.0.0.1:5000`.
+```bash
+pip install SpeechRecognition pyaudio
+```
 
-### Passo 11. Checklist de verificação
+### Passo 8. Checklist de verificação
 
-- [ ] O banco `vozcidadao` foi criado e as quatro tabelas existem.
-- [ ] As contagens do Passo 4 batem.
-- [ ] O back-end iniciou sem erros e `GET /api/servicos` devolve os 4 serviços.
-- [ ] `POST /api/comando` com "UPA mais próxima" devolve a UPA de exemplo.
-- [ ] Os acentos aparecem corretos nas respostas.
-- [ ] O front-end carrega no navegador.
-- [ ] O front-end se comunica com o back-end.
+- [ ] A aplicação abre em http://127.0.0.1:5000 sem erros no terminal.
+- [ ] No modo MySQL, as contagens do passo 5.2 batem e a busca devolve as unidades de `dml.sql`.
+- [ ] A voz funciona em Chrome ou Edge, com o microfone permitido.
+- [ ] O campo de texto funciona como alternativa à voz.
+- [ ] A busca por "UPA mais próxima" mostra o aviso do SAMU (192).
+- [ ] O botão "Como chegar?" abre o Google Maps.
+- [ ] Os acentos aparecem corretos.
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 13. API e Integração
 
-API REST em Flask, com entrada e saída em JSON, no endereço base `http://127.0.0.1:5000`. Os erros voltam sempre em JSON, no formato `{"erro": "mensagem"}`.
+API REST em Flask, com entrada e saída em JSON, no endereço base `http://127.0.0.1:5000`. A página e a API são servidas pelo mesmo Flask. Os erros voltam sempre em JSON, no formato `{"erro": "mensagem"}`.
 
 | Método | Endpoint | Finalidade | Parâmetros | Resposta |
 |---|---|---|---|---|
+| GET | `/` | Entrega a página (front-end). | — | HTML |
 | GET | `/api/servicos` | Lista os serviços ativos. | — | Lista de `{id, nome, descricao}` |
 | GET | `/api/unidades/<id>` | Detalhes de uma unidade. | `id` na URL | Unidade com serviços, horários e `aberto`. `404` se não existir |
 | POST | `/api/unidades/buscar` | Busca unidades com filtros. | `tipo`, `id_servico`, `bairro`, `cidade`, `limite` (1 a 20, padrão 3), `lat`, `lon` | Lista de unidades, da mais próxima para a mais distante quando há `lat` e `lon`. `400` para tipo inválido |
 | POST | `/api/comando` | Interpreta uma frase e responde. | `texto` (obrigatório, até 300 caracteres), `lat`, `lon`, `bairro`, `cidade` | `texto`, `intencao`, `mensagem`, `unidades` ou `guia`, e `aviso` quando for emergência. `400` se o texto vier vazio |
-| POST | `/api/voz` | Escuta o microfone **do servidor** e processa a frase. Só para demonstração local. | `lat`, `lon`, `bairro`, `cidade` | Igual a `/api/comando`. `422` se a voz falhar |
+| POST | `/api/voz` | Escuta o microfone **do servidor** e processa a frase. Extra opcional. | `lat`, `lon`, `bairro`, `cidade` | Igual a `/api/comando`. `422` se a voz falhar |
 | GET | `/api/guias` | Lista os guias passo a passo. | — | Lista de guias (fora do escopo de saúde, ver seção 5) |
 | GET | `/api/guias/<chave>` | Um guia específico. | `chave` na URL | Guia com passos. `404` se não existir |
 
-**Tipos válidos em `tipo`:** `HOSPITAL`, `UPA`, `UBS`, `POLICLINICA`, `CAPS`.
+**Valores válidos de `tipo`:** `HOSPITAL`, `UPA`, `UBS`, `POLICLINICA`, `CAPS`.
 
-**Campos de cada unidade na resposta:** `id`, `nome`, `tipo`, `tipo_nome`, `endereco`, `bairro`, `cidade`, `uf`, `cep`, `telefone`, `lat`, `lon`, `atendimento_24h`, `servicos`, `horarios`, `aberto` (`true`, `false` ou `null` se não há horário cadastrado). Quando a requisição traz localização, vêm também `dist_m`, `distancia` (ex.: "1,2 km") e `minutos` (a pé, estimado).
+**Campos de cada unidade:** `id`, `nome`, `tipo`, `tipo_nome`, `endereco`, `bairro`, `cidade`, `uf`, `cep`, `telefone`, `lat`, `lon`, `atendimento_24h`, `servicos`, `horarios`, `aberto` (`true`, `false` ou `null` se não há horário cadastrado). Quando a requisição traz localização, vêm também `dist_m`, `distancia` (ex.: "1,2 km") e `minutos` (a pé, estimado).
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 14. Acessibilidade
@@ -587,23 +576,24 @@ As recomendações abaixo orientam o desenvolvimento. A implementação ainda pr
 
 **O que o projeto já faz**
 
-- **Sem dados do usuário no banco:** o modelo não tem tabelas de usuários, buscas, transcrições, localização nem tipo de deficiência. O back-end não grava a frase nem a localização, que são usadas só durante a requisição.
-- **Consultas parametrizadas:** as consultas SQL usam parâmetros, o que protege contra injeção de SQL.
-- **Validação de entradas:** o back-end valida tipo, números, coordenadas e limita o texto a 300 caracteres.
+- **Nada é gravado:** o back-end não grava voz, frase, histórico de buscas nem localização. A localização viaja só na requisição da busca e é descartada em seguida.
+- **Sem dados do usuário no banco:** o modelo não tem tabelas de usuários, buscas, transcrições nem tipo de deficiência.
+- **Consultas parametrizadas:** protegem contra injeção de SQL.
+- **Validação de entradas:** o back-end valida tipo, números e coordenadas, e limita o texto a 300 caracteres.
+- **Sem credenciais padrão:** no modo MySQL, `DB_USER` é obrigatório, sem `root` sem senha por padrão.
+- **Acesso local:** o servidor escuta só em `127.0.0.1` e o modo debug fica desligado, a menos que `FLASK_DEBUG=1` seja definido.
 - **Escopo público:** o banco só aceita unidades públicas.
 
 **O que precisa de atenção**
 
-- **Áudio enviado ao Google:** `POST /api/voz` envia o áudio ao serviço de reconhecimento do Google. Isso deve ser informado ao usuário com clareza e verificado pela equipe.
-- **Credenciais:** sem variáveis de ambiente, o back-end conecta como `root` sem senha. Use o usuário do Passo 5, com permissão só de leitura, e não versione senhas.
-- **Antes da entrega final:** `CORS(app)` aceita qualquer origem e `debug=True` está ligado. Restrinja as origens e desligue o modo debug.
-- **HTTPS:** preferir conexões cifradas quando a aplicação for disponibilizada.
-- **Permissão do microfone:** solicitar somente quando necessário, explicar o motivo e respeitar a recusa.
+- **Áudio da voz:** o reconhecimento do navegador (e o extra `/api/voz`) pode enviar o áudio a serviços externos. Informe isso ao usuário e confirme o comportamento antes da apresentação.
+- **Localização:** pedir somente quando necessária, com permissão do usuário, e oferecer a busca sem localização.
+- **Usuário do banco:** use o usuário só de leitura do passo 5.3 e não versione senhas.
+- **Arquivo `voz_cidadao_app.db`:** é criado no modo rápido. Adicione `*.db` ao `.gitignore` para não enviá-lo ao GitHub.
+- **HTTPS:** em uma publicação real, usar conexões cifradas. A voz do navegador em celular exige HTTPS.
 - **Cuidados com informações de saúde:** dados de saúde são dados pessoais sensíveis pela LGPD. Qualquer histórico futuro exigiria consentimento e prazo de retenção.
-- **Princípios da LGPD:** finalidade, adequação, necessidade, transparência, segurança e prevenção como orientações de projeto.
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 16. Testes e Qualidade
@@ -620,7 +610,7 @@ Marque o andamento conforme os testes forem planejados, executados e aprovados.
 | Reconhecimento de fala | Captura, reconhecimento, falhas e confirmação | ☐ | ☐ | ☐ |
 | Acessibilidade | Teclado, contraste, leitores de tela e demais práticas | ☐ | ☐ | ☐ |
 
-Evidências dos testes devem ser guardadas em `docs/`. Os testes de API e banco feitos até agora usaram MariaDB e não cobriram a captura de voz. Repita em MySQL 8 antes de marcar como aprovado.
+Use o roteiro em [`docs/roteiro_de_testes.md`](docs/roteiro_de_testes.md) e guarde as evidências em `docs/`. Os testes de API feitos até agora usaram MariaDB e SQLite, e não cobriram a interface no navegador nem a voz. Repita em MySQL 8 e em Chrome e Edge antes de marcar como aprovado.
 
 [↑ Voltar ao início](#portugues)
 
@@ -671,16 +661,15 @@ flowchart LR
 | Etapa | Descrição | Situação |
 |---|---|---|
 | 1 | Modelagem e estrutura inicial | DER, DDL e DML prontos |
-| 2 | Desenvolvimento do back-end | API e conexão com o MySQL prontas; ajustes pendentes (ver seção 15) |
-| 3 | Desenvolvimento do front-end | Planejada |
-| 4 | Integração com MySQL | Back-end integrado ao MySQL |
-| 5 | Implementação da interação por voz | Parcial (microfone do servidor); captura no navegador planejada |
-| 6 | Integração das camadas | Planejada |
-| 7 | Testes e validações | Planejada |
+| 2 | Desenvolvimento do back-end | API pronta |
+| 3 | Desenvolvimento do front-end | Interface de 11 telas pronta, embutida no back-end |
+| 4 | Integração com MySQL | Disponível quando `DB_HOST` é definido |
+| 5 | Implementação da interação por voz | Voz no navegador implementada no código |
+| 6 | Integração das camadas | Front e back servidos pelo mesmo Flask |
+| 7 | Testes e validações | Em andamento (roteiro em `docs/roteiro_de_testes.md`) |
 | 8 | Apresentação final | Planejada |
 
 [↑ Voltar ao início](#portugues)
-
 ---
 
 ## 20. Documentação Complementar
@@ -720,6 +709,7 @@ O que segue é uma proposta para validação da equipe.
 [↑ Voltar ao início](#portugues)
 
 ---
+
 
 <a id="english"></a>
 
@@ -836,30 +826,28 @@ To develop a web application that makes it easier for citizens to access informa
 
 ## 5. Features
 
-The **Status** column separates what already exists in the back-end from what still depends on the front-end or on a team decision. Back-end tests were run in a test environment with MariaDB and still need to be repeated on MySQL 8 (see [section 16](#16-testing-and-quality-assurance)).
+The prototype has an 11-screen interface, served by Flask itself. The **Status** column shows what is present in the code. The team still needs to test the interface in Chrome and Edge (script in [`docs/roteiro_de_testes.md`](docs/roteiro_de_testes.md)), so no item is marked as approved.
 
 | Feature | Description | Status |
 |---|---|---|
-| Nearby health unit search | Lists public units filtered by type and service, sorted by distance from the given location. | Back-end implemented; front-end pending |
-| Unit details | Address, phone, services offered, hours per weekday and whether it is open now. | Back-end implemented; front-end pending |
-| Service catalog | List of health services (e.g. vaccination, pediatrics) for clickable suggestions. | Back-end implemented; front-end pending |
-| Identifying the citizen's need | Interprets the phrase (voice or text), such as "nearest UPA" or "I need a pediatrician". | Back-end implemented |
-| Alternative text input | The back-end accepts the phrase as text. The typing field in the interface is still to be built. | Back-end implemented; front-end pending |
-| Emergency notice | For UPA, hospital or urgent-care searches, the response includes the advice to call SAMU (192). | Back-end implemented |
-| Voice interaction | The back-end captures voice from the microphone of the machine running the server (local demo use). Capture from the citizen's microphone, in the browser, does not exist yet. | Partial |
-| Request confirmation | Show what the system understood and ask for confirmation before results. | Planned |
-| "How do I get there?" | Last step of the AV1 journey: guide the route to the chosen unit. | Planned (not implemented) |
-| Step-by-step guides (gov.br, INSS, etc.) | Present in the back-end code, but outside the AV1 health scope and without a database table. **The team must decide whether to keep and justify them, or remove them.** | Decision pending |
+| Voice interaction | Citizens tap the microphone and speak. Capture happens in the browser, through the Web Speech API (Chrome or Edge). | Implemented in code |
+| Alternative text input | Text field with a **Search** button, for when voice is unavailable or fails. | Implemented in code |
+| Request confirmation | "Confirm search" screen: the system shows what it understood before listing results. | Implemented in code |
+| Location with a fallback | Asks for location permission. If denied or unavailable, shows units in Recife without freezing. | Implemented in code |
+| Nearby unit search | Lists public units by type and service, sorted by distance. | Implemented in code |
+| Unit details | Address, phone, services, hours per weekday and whether it is open now. | Implemented in code |
+| "How do I get there?" | Opens Google Maps with walking directions to the chosen unit. | Implemented in code |
+| Emergency notice | For UPA, hospital or urgent-care searches, advises calling SAMU (192). | Implemented in code |
+| High contrast and font size | Buttons to toggle high contrast and increase or decrease the font size. | Implemented in code |
+| Guidance and step-by-step (gov.br, INSS, etc.) | Guides that live in the code, not in the database. They are outside the AV1 health scope. **The team must decide whether to keep and justify them, or remove them.** | Decision pending |
 
 **Summary by status**
 
-- **Implemented in the back-end:** unit search, details, service catalog, phrase interpretation, text input and emergency notice.
-- **Partial:** voice interaction (server microphone only).
-- **Planned:** interface (front-end), request confirmation and "How do I get there?".
+- **Implemented in code:** the whole main AV1 flow, from voice to "How do I get there?".
+- **Pending testing:** the interface in Chrome and Edge, the microphone, location and mobile use.
 - **Decision pending:** guides outside the health scope.
 
 [↑ Back to top](#english)
-
 ---
 
 ## 6. Operation Flow
@@ -885,7 +873,7 @@ flowchart TD
     N --> O[How do I get there?]
 ```
 
-Planned alternative paths: microphone permission denied, speech recognition failure, request not understood and use of text input. The "Confirms the understanding" step and the "How do I get there?" step are not implemented yet.
+Planned alternative paths: microphone permission denied, speech recognition failure, request not understood and use of text input. Each step of the flow matches one of the 11 screens of the interface.
 
 [↑ Back to top](#english)
 
@@ -897,88 +885,83 @@ Planned alternative paths: microphone permission denied, speech recognition fail
 
 | Layer | Technology | Responsibility | Status |
 |---|---|---|---|
-| Front-end | HTML5 | Structure of the interface. | Defined |
-| Styling | CSS3 | Visual presentation, responsiveness and accessible styles. | Defined |
-| Interactivity | Vanilla JavaScript | Interactivity, validations and integration with voice features. | Defined |
-| Back-end | Python 3.9+ and **Flask** | Business rules and JSON REST API. | Implemented |
-| Back-end (libraries) | `flask-cors`, `mysql-connector-python`, `SpeechRecognition` (optional, for voice) | CORS, MySQL connection (connection pool) and speech recognition. | Implemented |
-| Database | MySQL 8.0+ | Data persistence and management. | DDL and DML scripts ready |
+| Front-end | HTML5, CSS3 and vanilla JavaScript | Interface, accessible styles, in-browser voice and API calls. Embedded in `backend/voz_cidadao.py`. | Implemented |
+| Voice | Browser Web Speech API | Converts speech to text in the citizen's browser (Chrome or Edge). | Implemented |
+| Back-end | Python 3.9+ and **Flask** | Business rules, JSON REST API and page delivery. | Implemented |
+| Database (official) | MySQL 8.0+ | Data persistence, with the `ddl.sql` and `dml.sql` scripts. | Scripts ready |
+| Database (quick mode) | SQLite | Local demo with nothing to install. Creates the `voz_cidadao_app.db` file. | Implemented |
+| Libraries | `Flask`, `mysql-connector-python` (MySQL mode), `SpeechRecognition` and `pyaudio` (optional, only for `/api/voz`) | Server, MySQL connection and voice through the server's microphone. | Implemented |
 | Version control | Git and GitHub | Version control and collaboration. | In use |
 
-The front-end uses no frameworks: the interface is built with HTML5, CSS3 and vanilla JavaScript.
+The front-end uses no frameworks. Because Flask serves the page itself (same origin), the project does not need CORS.
 
-### 7.2 Technologies under evaluation
-
-| Item | Note |
-|---|---|
-| Web Speech API | Option to capture voice in the citizen's browser and send only text to the back-end. Neither confirmed nor implemented. |
-
-### 7.3 Pending technical decisions
+### 7.2 Pending technical decisions
 
 | Decision | Status |
 |---|---|
-| How voice will be captured on the site (browser x server microphone) | Pending |
-| Scope of the step-by-step guides (gov.br, INSS, etc.) | Pending |
-| Command and port to run the front-end | Pending |
+| Keep or remove the guides outside the health scope (gov.br, INSS, etc.) | Pending |
+| Split the front-end into its own files inside `frontend/` | Optional, future improvement |
+| Replace the sample data with official City Hall data | Pending |
 
-> **Change from AV1.** The AV1 documentation planned React or React Native, Node.js and PostgreSQL. For the AV2 project the team adopted HTML5, CSS3 and vanilla JavaScript, Python (Flask) and MySQL. The call for projects does not fix technologies, and the choice was the team's. [CONFIRM the reason with the group and record it here in one sentence]
+> **Change from AV1.** The AV1 documentation planned React or React Native, Node.js and PostgreSQL. For AV2 the team adopted HTML5, CSS3 and vanilla JavaScript, Python (Flask) and MySQL. The call for projects does not fix technologies, and the choice was the team's. [CONFIRM the reason with the group and record it here in one sentence]
 
 [↑ Back to top](#english)
-
 ---
 
 ## 8. Software Architecture
 
-VozCidadão is organized into three layers: front-end, back-end and database.
+VozCidadão is organized into three layers: front-end, back-end and database. Flask serves the page and the API at the same address.
 
 ```mermaid
 flowchart LR
-    U([Citizen]) --> F[Front-end<br/>HTML5, CSS3 and JavaScript]
-    F -- "HTTP / JSON" --> B[Back-end<br/>Python and Flask]
+    U([Citizen]) --> N[Browser<br/>Chrome or Edge]
+    N -. "Web Speech API<br/>(voice)" .-> V[Browser speech<br/>service]
+    N -- "HTTP / JSON" --> B[Back-end<br/>Python and Flask]
     B -- "Parameterized SQL" --> D[(MySQL<br/>vozcidadao)]
-    B -. "audio, only in /api/voz" .-> G[Google speech<br/>recognition service]
+    B -. "quick mode" .-> S[(SQLite<br/>voz_cidadao_app.db)]
 ```
 
 ### 8.1 Front-End Layer
-- User interface.
-- Capture of the citizen's interactions.
-- Communication with the back-end through the API.
+- Screens, in-browser voice and the alternative text field.
+- Location request and API calls.
+- High contrast and font size adjustment.
 
 ### 8.2 Back-End Layer
 - Flask REST API with JSON responses (see [section 13](#13-api-and-integration)).
 - Phrase interpretation and business rules (distance, open now, emergency notice).
 - Input validation and parameterized database queries.
-- MySQL connection pool.
+- Database choice: MySQL when `DB_HOST` is set, SQLite otherwise.
 
 ### 8.3 Database Layer
-- Storage of unit, service and schedule data.
-- Querying and management of information (see [section 11](#11-database)).
+- Storage of unit, service and schedule data (see [section 11](#11-database)).
 
 [↑ Back to top](#english)
-
 ---
 
 ## 9. Automatic Speech Recognition
 
 Automatic Speech Recognition (ASR) is one of VozCidadão's main differentiators.
 
-**How it works in the code today:**
+**How it works today**
 
-- The `POST /api/voz` endpoint uses the `SpeechRecognition` library, with `recognize_google` and language `pt-BR`.
-- Capture uses `sr.Microphone()`, that is, the **microphone of the machine running Python**, not the microphone of the citizen using the site. This is fine for a local demo. On a website, voice must be captured in the browser (JavaScript) and only the text should be sent to `POST /api/comando`.
-- The code does not save audio to a file, but the audio is sent to Google's recognition service. What that service does with it has not been verified by the team.
-- The library is optional. If it is not installed, the API returns a clear error message.
+- **In the browser (main flow):** the page uses the Web Speech API (`SpeechRecognition` or `webkitSpeechRecognition`). It works in Chrome and Edge. The recognized text is sent to the back-end through `POST /api/comando`.
+- **On the server (optional extra):** `POST /api/voz` uses the `SpeechRecognition` library with the microphone of the machine running Python. It is for local demos only and requires `pip install SpeechRecognition pyaudio`.
 
-**Project requirements:**
+**Voice privacy**
 
-- **Microphone permission:** requires explicit user authorization. The system should explain why access is needed and handle a refusal by offering another path.
-- **Failure handling:** the back-end already returns messages for "heard nothing", "did not understand", "no connection" and "microphone unavailable". The front-end should show them and offer a retry or text input.
-- **Confirmation:** the system's understanding should be shown to the citizen and confirmed before results, since recognition can make mistakes.
-- **Text alternative:** every task possible by voice should also be possible by text.
-- **Browser compatibility:** must be tested in the target browsers if voice starts being captured in the browser. [FILL IN: supported browsers]
+- The project's code does not store audio or the recognized phrase.
+- In general, Chrome and Edge voice recognition sends audio to a service run by the browser vendor. This behavior is not controlled by the project and should be disclosed to users. [CONFIRM with the team before the presentation]
+- In the `/api/voz` extra, audio is sent to Google's recognition service (`recognize_google`).
+
+**Project requirements**
+
+- **Microphone permission:** requires explicit user authorization. If denied, the system should show a clear message and offer the text field.
+- **Failure handling:** report when speech is not recognized and offer a retry or text input.
+- **Confirmation:** the system's understanding is shown to the citizen before results, since recognition can make mistakes.
+- **Text alternative:** every task possible by voice can also be done by text.
+- **Compatibility:** voice requires Chrome or Edge. Other browsers may not offer the feature, and the text field remains available.
 
 [↑ Back to top](#english)
-
 ---
 
 ## 10. Repository Structure
@@ -986,31 +969,33 @@ Automatic Speech Recognition (ASR) is one of VozCidadão's main differentiators.
 ```text
 ProjetoVozCidadao/
 ├── backend/
-│   ├── comandos.py            # Flask API and business rules
+│   ├── voz_cidadao.py         # Flask API, business rules and embedded front-end
 │   └── requirements.txt       # Python dependencies
-├── frontend/                  # HTML5, CSS3 and JavaScript
+├── frontend/
+│   └── LEIA-ME.md             # explains where the front-end lives
 ├── banco_de_dados/
 │   ├── modelagem/             # modeling source files, if any (e.g. .mwb)
 │   ├── ddl.sql                # database, tables and view creation
 │   └── dml.sql                # demo data
 ├── docs/
-│   └── images/
-│       └── der.png            # entity-relationship diagram
+│   ├── images/
+│   │   └── der.png            # entity-relationship diagram
+│   └── roteiro_de_testes.md   # manual test script
+├── .gitignore
 └── README.md
 ```
 
 | Path | Purpose |
 |---|---|
-| `backend/comandos.py` | Python (Flask) back-end code. |
+| `backend/voz_cidadao.py` | Full application: Flask back-end and front-end (HTML5, CSS3 and JavaScript) in one file. |
 | `backend/requirements.txt` | Dependency list for `pip install -r`. |
-| `frontend/` | Front-end code (HTML5, CSS3 and JavaScript). |
+| `frontend/LEIA-ME.md` | Notice that the front-end is embedded in `backend/voz_cidadao.py`. |
 | `banco_de_dados/ddl.sql` | Script that creates the `vozcidadao` database, tables and view. |
 | `banco_de_dados/dml.sql` | Demo data insertion script. |
-| `banco_de_dados/modelagem/` | Database modeling source files. |
 | `docs/images/` | Documentation images, such as the ERD. |
+| `docs/roteiro_de_testes.md` | Manual test script for the interface. |
 
 [↑ Back to top](#english)
-
 ---
 
 ## 11. Database
@@ -1058,7 +1043,7 @@ The model has four tables and one view, focused on the public health network. A 
 | `banco_de_dados/ddl.sql` | Creates the database, tables and view. Starts with `DROP ... IF EXISTS`, so it can be run again. **It deletes the project's tables before recreating them.** | Available |
 | `banco_de_dados/dml.sql` | Inserts 3 units, 4 services, 7 links and 21 schedules. Uses `ON DUPLICATE KEY UPDATE`, so it does not duplicate on repeat. | Available |
 
-> **Warning:** the `dml.sql` data is **fictional**, for demonstration only (e.g. "UPA Exemplo Norte", invented addresses and coordinates). Before the presentation, replace it with data from an official source of the Recife City Hall or the Municipal Health Department.
+> **Warning:** the quick mode (SQLite) has its own sample data, different from `dml.sql`. The `dml.sql` data is **fictional**, for demonstration only (e.g. "UPA Exemplo Norte", invented addresses and coordinates). Before the presentation, replace it with data from an official source of the Recife City Hall or the Municipal Health Department.
 
 [↑ Back to top](#english)
 
@@ -1066,72 +1051,32 @@ The model has four tables and one view, focused on the public health network. A 
 
 ## 12. Installation and Setup (step by step)
 
-The commands below work on Windows (Git Bash or PowerShell), Linux and macOS. Differences are marked where they exist.
+The commands work on Windows (Git Bash or PowerShell), Linux and macOS. Differences are marked where they exist. The project has two database modes:
+
+| Mode | When to use | What you need |
+|---|---|---|
+| **Quick (SQLite)** | See the application running in a few minutes. Creates the `voz_cidadao_app.db` file with 6 sample units. | Just Python and Flask |
+| **MySQL (the project's official database)** | Official demo and the persistence criterion. Uses the `ddl.sql` and `dml.sql` scripts. | MySQL 8.0+ |
+
+> The quick mode **does not use** the database scripts. It creates its own tables, with data different from `dml.sql`. For the presentation, use MySQL mode.
 
 ### Step 1. Prerequisites
 
 - Git
-- Python 3.9 or later (the code uses `zoneinfo`)
-- MySQL Server 8.0 or later (and, optionally, MySQL Workbench or DBeaver)
-- Up-to-date browser
+- Python 3.9 or later
+- Chrome or Edge (voice depends on them)
+- MySQL Server 8.0 or later, for MySQL mode (and, optionally, MySQL Workbench or DBeaver)
 
 ### Step 2. Clone the repository
 
 ```bash
 git clone https://github.com/Dudad771/ProjetoVozCidadao.git
-cd ProjetoVozCidadao
+cd ProjetoVozCidadao/backend
 ```
 
-### Step 3. Create the database and load the data
-
-Make sure the MySQL server is running. Then, from the project root, run both scripts **in this order**. `ddl.sql` already creates the `vozcidadao` database.
-
-**Option A: terminal** (Git Bash, CMD, Linux or macOS)
+### Step 3. Virtual environment and dependencies
 
 ```bash
-mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/ddl.sql
-mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/dml.sql
-```
-
-**Option B: inside the `mysql` client** (also works in PowerShell, where the `<` symbol is not accepted)
-
-```bash
-mysql -u root -p --default-character-set=utf8mb4
-```
-
-```sql
-SOURCE banco_de_dados/ddl.sql;
-SOURCE banco_de_dados/dml.sql;
-```
-
-**Option C: MySQL Workbench or DBeaver.** Open `ddl.sql`, run the whole script, then open `dml.sql` and run it too.
-
-> Use `--default-character-set=utf8mb4` when loading from the terminal. Without it, accented characters may be stored corrupted and the back-end stops recognizing words such as "vacina".
-
-### Step 4. Check the database
-
-```sql
-USE vozcidadao;
-SELECT COUNT(*) FROM unidades_saude;         -- expected: 3
-SELECT COUNT(*) FROM servicos;               -- expected: 4
-SELECT COUNT(*) FROM unidade_servico;        -- expected: 7
-SELECT COUNT(*) FROM horarios_atendimento;   -- expected: 21
-```
-
-### Step 5. Create a dedicated user for the application (recommended)
-
-With no environment variables, the back-end connects as `root` with no password. Create a read-only user, which is all the API needs. Replace `YOUR_PASSWORD` with a password of your choice and **do not commit it to the repository**.
-
-```sql
-CREATE USER 'vozcidadao_app'@'localhost' IDENTIFIED BY 'YOUR_PASSWORD';
-GRANT SELECT ON vozcidadao.* TO 'vozcidadao_app'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-### Step 6. Virtual environment and back-end dependencies
-
-```bash
-cd backend
 python -m venv .venv
 ```
 
@@ -1154,110 +1099,144 @@ Install the dependencies:
 pip install -r requirements.txt
 ```
 
-> **Voice (optional):** the `/api/voz` endpoint also needs PyAudio (`pip install pyaudio`). Without it, the rest of the API works normally.
+### Step 4. Quick mode (SQLite)
 
-### Step 7. Set the environment variables
+```bash
+python voz_cidadao.py
+```
 
-The back-end reads these variables. If none is set, it uses the defaults in the table.
+The browser opens by itself at **http://127.0.0.1:5000**. On first run, the project creates the `voz_cidadao_app.db` file. To stop, press `Ctrl+C` in the terminal.
 
-| Variable | Default | Description |
-|---|---|---|
-| `DB_HOST` | `localhost` | MySQL host |
-| `DB_PORT` | `3306` | MySQL port |
-| `DB_USER` | `root` | Database user |
-| `DB_PASSWORD` | (empty) | User password |
-| `DB_NAME` | `vozcidadao` | Database name |
+### Step 5. MySQL mode (official database)
 
-The code does not load `.env` files by itself, so set the variables in the terminal before starting:
+**5.1. Load the database.** From the project root (`ProjetoVozCidadao`), run the scripts **in this order**. `ddl.sql` already creates the `vozcidadao` database.
+
+```bash
+# Git Bash, CMD, Linux or macOS
+mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/ddl.sql
+mysql -u root -p --default-character-set=utf8mb4 < banco_de_dados/dml.sql
+```
+
+In PowerShell the `<` symbol does not work. Enter the client and use `SOURCE`:
+
+```bash
+mysql -u root -p --default-character-set=utf8mb4
+```
+
+```sql
+SOURCE banco_de_dados/ddl.sql;
+SOURCE banco_de_dados/dml.sql;
+```
+
+In MySQL Workbench or DBeaver, open `ddl.sql`, run it, then open `dml.sql` and run it too.
+
+> Use `--default-character-set=utf8mb4` when loading from the terminal. Without it, accented characters may be stored corrupted and the search stops recognizing words such as "vacina".
+
+**5.2. Check.**
+
+```sql
+USE vozcidadao;
+SELECT COUNT(*) FROM unidades_saude;         -- expected: 3
+SELECT COUNT(*) FROM servicos;               -- expected: 4
+SELECT COUNT(*) FROM unidade_servico;        -- expected: 7
+SELECT COUNT(*) FROM horarios_atendimento;   -- expected: 21
+```
+
+**5.3. Create a read-only user for the application (recommended).** Replace `YOUR_PASSWORD` with your own password and **do not commit it to the repository**.
+
+```sql
+CREATE USER 'vozcidadao_app'@'localhost' IDENTIFIED BY 'YOUR_PASSWORD';
+GRANT SELECT ON vozcidadao.* TO 'vozcidadao_app'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+**5.4. Set the variables and start.** When `DB_HOST` exists, the project uses MySQL instead of SQLite. There is no default user: `DB_USER` is required.
 
 ```bash
 # Git Bash, Linux or macOS
+export DB_HOST=localhost
 export DB_USER=vozcidadao_app
 export DB_PASSWORD='YOUR_PASSWORD'
+python voz_cidadao.py
 ```
 
 ```powershell
 # PowerShell
+$env:DB_HOST = "localhost"
 $env:DB_USER = "vozcidadao_app"
 $env:DB_PASSWORD = "YOUR_PASSWORD"
+python voz_cidadao.py
 ```
 
-Never record passwords or credentials in this README or in the repository.
+| Variable | Default | Description |
+|---|---|---|
+| `DB_HOST` | (empty) | If set, enables MySQL mode. E.g. `localhost` |
+| `DB_USER` | (none) | MySQL user. Required in MySQL mode |
+| `DB_PASSWORD` | (empty) | User password |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_NAME` | `vozcidadao` | Database name |
+| `PORT` | `5000` | Application port |
+| `FLASK_DEBUG` | (off) | `1` turns on development mode. Do not use it in the presentation |
 
-### Step 8. Start the back-end
+The code does not read `.env` files, so set the variables in the terminal. Never record passwords or credentials in this README or in the repository.
 
-In the `backend/` folder, with the virtual environment active:
+### Step 6. Test the API (optional)
+
+With the application running, in another terminal (Git Bash, Linux or macOS):
 
 ```bash
-python comandos.py
-```
-
-The API starts at **http://127.0.0.1:5000**. The file runs with `debug=True`, which is for development only.
-
-### Step 9. Test the API
-
-With the back-end running, in another terminal (Git Bash, Linux or macOS):
-
-```bash
-# List the registered services
 curl http://127.0.0.1:5000/api/servicos
 
-# Interpret a phrase and search units, with the user's location
 curl -X POST http://127.0.0.1:5000/api/comando \
   -H "Content-Type: application/json" \
   -d '{"texto": "UPA mais próxima", "lat": -8.05, "lon": -34.88}'
 
-# Direct search by unit type
-curl -X POST http://127.0.0.1:5000/api/unidades/buscar \
-  -H "Content-Type: application/json" \
-  -d '{"tipo": "UBS", "lat": -8.05, "lon": -34.88, "limite": 3}'
-
-# Details of one unit
 curl http://127.0.0.1:5000/api/unidades/1
 ```
 
 On Windows, use Git Bash for these commands, because `curl` in PowerShell is an alias for a different command.
 
-### Step 10. Start the front-end
+### Step 7. Voice through the server's microphone (optional)
 
-[FILL IN: command or procedure to run the front-end, and the access address and port. Owner: Ludmila]
+Only for the `/api/voz` endpoint. The page's voice does not need this.
 
-The back-end already allows cross-origin calls (CORS), so the front-end can be opened separately and call `http://127.0.0.1:5000`.
+```bash
+pip install SpeechRecognition pyaudio
+```
 
-### Step 11. Verification checklist
+### Step 8. Verification checklist
 
-- [ ] The `vozcidadao` database was created and the four tables exist.
-- [ ] The counts in Step 4 match.
-- [ ] The back-end started without errors and `GET /api/servicos` returns the 4 services.
-- [ ] `POST /api/comando` with "UPA mais próxima" returns the sample UPA.
-- [ ] Accented characters appear correctly in the responses.
-- [ ] The front-end loads in the browser.
-- [ ] The front-end communicates with the back-end.
+- [ ] The application opens at http://127.0.0.1:5000 with no errors in the terminal.
+- [ ] In MySQL mode, the step 5.2 counts match and the search returns the `dml.sql` units.
+- [ ] Voice works in Chrome or Edge, with the microphone allowed.
+- [ ] The text field works as an alternative to voice.
+- [ ] Searching "UPA mais próxima" shows the SAMU (192) notice.
+- [ ] The "How do I get there?" button opens Google Maps.
+- [ ] Accented characters appear correctly.
 
 [↑ Back to top](#english)
-
 ---
 
 ## 13. API and Integration
 
-Flask REST API with JSON input and output, at base address `http://127.0.0.1:5000`. Errors always come back as JSON, in the form `{"erro": "message"}`.
+Flask REST API with JSON input and output, at base address `http://127.0.0.1:5000`. The page and the API are served by the same Flask. Errors always come back as JSON, in the form `{"erro": "message"}`.
 
 | Method | Endpoint | Purpose | Parameters | Response |
 |---|---|---|---|---|
+| GET | `/` | Delivers the page (front-end). | — | HTML |
 | GET | `/api/servicos` | Lists active services. | — | List of `{id, nome, descricao}` |
 | GET | `/api/unidades/<id>` | Details of one unit. | `id` in the URL | Unit with services, schedules and `aberto`. `404` if it does not exist |
 | POST | `/api/unidades/buscar` | Searches units with filters. | `tipo`, `id_servico`, `bairro`, `cidade`, `limite` (1 to 20, default 3), `lat`, `lon` | List of units, nearest first when `lat` and `lon` are given. `400` for an invalid type |
 | POST | `/api/comando` | Interprets a phrase and responds. | `texto` (required, up to 300 characters), `lat`, `lon`, `bairro`, `cidade` | `texto`, `intencao`, `mensagem`, `unidades` or `guia`, and `aviso` for emergencies. `400` if the text is empty |
-| POST | `/api/voz` | Listens to the **server's** microphone and processes the phrase. Local demo only. | `lat`, `lon`, `bairro`, `cidade` | Same as `/api/comando`. `422` if voice fails |
+| POST | `/api/voz` | Listens to the **server's** microphone and processes the phrase. Optional extra. | `lat`, `lon`, `bairro`, `cidade` | Same as `/api/comando`. `422` if voice fails |
 | GET | `/api/guias` | Lists the step-by-step guides. | — | List of guides (outside the health scope, see section 5) |
 | GET | `/api/guias/<chave>` | One specific guide. | `chave` in the URL | Guide with steps. `404` if it does not exist |
 
 **Valid values for `tipo`:** `HOSPITAL`, `UPA`, `UBS`, `POLICLINICA`, `CAPS`.
 
-**Fields of each unit in the response:** `id`, `nome`, `tipo`, `tipo_nome`, `endereco`, `bairro`, `cidade`, `uf`, `cep`, `telefone`, `lat`, `lon`, `atendimento_24h`, `servicos`, `horarios`, `aberto` (`true`, `false`, or `null` if no schedule is registered). When the request includes a location, the response also has `dist_m`, `distancia` (e.g. "1,2 km") and `minutos` (estimated walking time).
+**Fields of each unit:** `id`, `nome`, `tipo`, `tipo_nome`, `endereco`, `bairro`, `cidade`, `uf`, `cep`, `telefone`, `lat`, `lon`, `atendimento_24h`, `servicos`, `horarios`, `aberto` (`true`, `false`, or `null` if no schedule is registered). When the request includes a location, the response also has `dist_m`, `distancia` (e.g. "1,2 km") and `minutos` (estimated walking time).
 
 [↑ Back to top](#english)
-
 ---
 
 ## 14. Accessibility
@@ -1287,23 +1266,24 @@ The recommendations below guide development. The implementation still needs to b
 
 **What the project already does**
 
-- **No user data in the database:** the model has no tables for users, searches, transcripts, location or disability type. The back-end does not store the phrase or the location, which are used only during the request.
-- **Parameterized queries:** SQL queries use parameters, which protects against SQL injection.
+- **Nothing is stored:** the back-end does not store voice, phrase, search history or location. Location travels only in the search request and is discarded right after.
+- **No user data in the database:** the model has no tables for users, searches, transcripts or disability type.
+- **Parameterized queries:** protect against SQL injection.
 - **Input validation:** the back-end validates type, numbers and coordinates, and limits the text to 300 characters.
+- **No default credentials:** in MySQL mode, `DB_USER` is required, with no passwordless `root` by default.
+- **Local access:** the server listens only on `127.0.0.1` and debug mode stays off unless `FLASK_DEBUG=1` is set.
 - **Public scope:** the database only accepts public units.
 
 **What needs attention**
 
-- **Audio sent to Google:** `POST /api/voz` sends audio to Google's recognition service. Users must be told this clearly, and the team should verify it.
-- **Credentials:** with no environment variables, the back-end connects as `root` with no password. Use the Step 5 user, with read-only permission, and do not version passwords.
-- **Before final delivery:** `CORS(app)` accepts any origin and `debug=True` is on. Restrict the origins and turn debug mode off.
-- **HTTPS:** prefer encrypted connections when the application is made available.
-- **Microphone permission:** request only when needed, explain why and respect refusal.
+- **Voice audio:** browser voice recognition (and the `/api/voz` extra) may send audio to external services. Tell users and confirm the behavior before the presentation.
+- **Location:** request only when needed, with the user's permission, and offer search without location.
+- **Database user:** use the read-only user from step 5.3 and do not version passwords.
+- **`voz_cidadao_app.db` file:** created in quick mode. Add `*.db` to `.gitignore` so it is not sent to GitHub.
+- **HTTPS:** in a real deployment, use encrypted connections. Browser voice on mobile requires HTTPS.
 - **Care with health information:** health data is sensitive personal data under the LGPD. Any future history would require consent and a retention period.
-- **LGPD principles:** purpose, adequacy, necessity, transparency, security and prevention as design guidelines.
 
 [↑ Back to top](#english)
-
 ---
 
 ## 16. Testing and Quality Assurance
@@ -1320,7 +1300,7 @@ Mark progress as tests are planned, executed and approved.
 | Speech recognition | Capture, recognition, failures and confirmation | ☐ | ☐ | ☐ |
 | Accessibility | Keyboard, contrast, screen readers and other practices | ☐ | ☐ | ☐ |
 
-Test evidence should be kept in `docs/`. The API and database tests run so far used MariaDB and did not cover voice capture. Repeat them on MySQL 8 before marking as approved.
+Use the script in [`docs/roteiro_de_testes.md`](docs/roteiro_de_testes.md) and keep the evidence in `docs/`. The API tests run so far used MariaDB and SQLite, and did not cover the browser interface or voice. Repeat them on MySQL 8 and in Chrome and Edge before marking as approved.
 
 [↑ Back to top](#english)
 
@@ -1371,16 +1351,15 @@ flowchart LR
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Modeling and initial structure | ERD, DDL and DML ready |
-| 2 | Back-end development | API and MySQL connection ready; adjustments pending (see section 15) |
-| 3 | Front-end development | Planned |
-| 4 | MySQL integration | Back-end integrated with MySQL |
-| 5 | Voice interaction implementation | Partial (server microphone); browser capture planned |
-| 6 | Integration of the layers | Planned |
-| 7 | Testing and validation | Planned |
+| 2 | Back-end development | API ready |
+| 3 | Front-end development | 11-screen interface ready, embedded in the back-end |
+| 4 | MySQL integration | Available when `DB_HOST` is set |
+| 5 | Voice interaction implementation | Browser voice implemented in code |
+| 6 | Integration of the layers | Front and back served by the same Flask |
+| 7 | Testing and validation | In progress (script in `docs/roteiro_de_testes.md`) |
 | 8 | Final presentation | Planned |
 
 [↑ Back to top](#english)
-
 ---
 
 ## 20. Supplementary Documentation
