@@ -1,31 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-VOZ CIDADÃO — projeto único (backend Flask + front-end, tudo neste arquivo)
-Prefeitura do Recife · Secretaria de Saúde · protótipo acadêmico (UNINASSAU)
-
-COMO RODAR NO VS CODE (máquina local)
-  1) Instale o Python 3.9+ e a extensão "Python" do VS Code.
-  2) No terminal do VS Code:      pip install flask
-  3) Rode:                        python voz_cidadao.py
-     (ou clique em "Run Python File"). O navegador abre sozinho em
-     http://127.0.0.1:5000 — use Chrome ou Edge para o microfone funcionar.
-
-BANCO DE DADOS
-  • Padrão: SQLite local (arquivo voz_cidadao_app.db, criado e preenchido com
-    unidades de EXEMPLO na primeira execução). Não precisa instalar nada.
-  • Para usar o seu MySQL: pip install mysql-connector-python e defina as
-    variáveis DB_HOST, DB_USER, DB_PASSWORD (e, se quiser, DB_PORT, DB_NAME)
-    antes de rodar. Quando DB_HOST existe, o MySQL é usado no lugar do SQLite.
-
-OPCIONAL
-  • Rota /api/voz (escuta o microfone do computador pelo Python):
-    pip install SpeechRecognition pyaudio
-  • Variáveis: PORT (padrão 5000) e FLASK_DEBUG=1 (só para desenvolver).
-
-PRIVACIDADE: nada é gravado — nem voz, nem histórico de buscas, nem localização.
-A localização só viaja na requisição da busca e é descartada em seguida.
-"""
-
 import math
 import os
 import re
@@ -49,10 +22,6 @@ try:
 except Exception:  # sem tzdata (Windows) usa a hora da máquina
     FUSO = None
 
-
-# ======================================================================
-# BANCO DE DADOS (SQLite local por padrão; MySQL se DB_HOST estiver definido)
-# ======================================================================
 
 USAR_MYSQL = bool(os.getenv("DB_HOST"))
 ARQUIVO_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voz_cidadao_app.db")
@@ -229,9 +198,7 @@ def aberto_agora(u, agora=None):
     return _min(h["abre"]) <= agora.hour * 60 + agora.minute < _min(h["fecha"])
 
 
-# ======================================================================
 # UNIDADES E SERVIÇOS
-# ======================================================================
 
 def _consultar_unidades(id_unidade=None, tipo=None, id_servico=None, bairro=None, cidade=None):
     """Unidades públicas ativas + serviços + horários (3 consultas, sem N+1)."""
@@ -327,9 +294,8 @@ def listar_servicos():
                                "WHERE ativo = 1 ORDER BY nome")]
 
 
-# ======================================================================
 # GUIAS PASSO A PASSO (gov.br, INSS, etc.) — ficam no código, não no banco
-# ======================================================================
+
 
 _GUIAS = [
     ("vacina", "Carteira de vacinação digital",
@@ -404,9 +370,7 @@ def obter_guia(chave):
     return dict(g) if g else None
 
 
-# ======================================================================
 # INTERPRETAÇÃO DA FALA / TEXTO
-# ======================================================================
 
 def normalizar(texto):
     t = unicodedata.normalize("NFD", texto.lower())
@@ -1159,9 +1123,7 @@ PAGINA_HTML = (r"""<!DOCTYPE html>
 """).replace("/*__CSS__*/", CSS_PAGINA).replace("/*__JS__*/", JS_PAGINA)
 
 
-# ======================================================================
 # EXECUÇÃO
-# ======================================================================
 
 if __name__ == "__main__":
     iniciar_banco()
