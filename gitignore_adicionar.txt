@@ -1,0 +1,5 @@
+# Adicione estas linhas ao final do .gitignore do repositório
+*.db
+.venv/
+__pycache__/
+.env
