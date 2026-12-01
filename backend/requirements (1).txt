@@ -1,0 +1,7 @@
+Flask>=2.2
+# Necessário só no modo MySQL (quando DB_HOST está definido)
+mysql-connector-python
+# Fuso horário de Recife no Windows (sem isso o código usa a hora da máquina)
+tzdata; sys_platform == "win32"
+# Opcional: só para o endpoint /api/voz (o microfone também exige: pip install pyaudio)
+SpeechRecognition
